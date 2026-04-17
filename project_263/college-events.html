@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvenTech — Campus Event Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #f0e040;
+    --accent2: #40e0f0;
+    --accent3: #f040a0;
+    --text: #e8e8f0;
+    --text-muted: #7070a0;
+    --red: #ff4060;
+    --green: #40e090;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 3px;
+    color: var(--accent);
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.5px;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent); color: #000;
+    border: none; padding: 8px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .nav-cta:hover { background: var(--accent2); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); transition: 0.3s; }
+
+  /* PAGES */
+  .page { display: none; padding-top: 64px; min-height: 100vh; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── HOME PAGE ── */
+  .hero {
+    position: relative; overflow: hidden;
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 40px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(240,224,64,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 20% 80%, rgba(64,224,240,0.06) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-tag {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--accent2); letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--accent2); }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.9; letter-spacing: -2px;
+    position: relative; z-index: 1;
+  }
+  .hero h1 .line1 { color: var(--text); display: block; }
+  .hero h1 .line2 { color: var(--accent); display: block; }
+  .hero h1 .line3 { color: transparent; -webkit-text-stroke: 1px var(--border); display: block; }
+  .hero-sub {
+    font-size: 16px; color: var(--text-muted); max-width: 480px;
+    margin-top: 32px; line-height: 1.7; position: relative; z-index: 1;
+  }
+  .hero-actions { display: flex; gap: 16px; margin-top: 48px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    border: none; padding: 14px 32px;
+    font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(240,224,64,0.3); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); padding: 14px 32px;
+    font-family: 'Space Mono', monospace; font-size: 13px;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .btn-outline:hover { border-color: var(--text); }
+
+  .stats-bar {
+    display: flex; gap: 0; border-top: 1px solid var(--border);
+    margin-top: 80px; position: relative; z-index: 1;
+  }
+  .stat { flex: 1; padding: 32px 0; border-right: 1px solid var(--border); }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 56px;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* UPCOMING EVENTS STRIP */
+  .section { padding: 80px 40px; }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 48px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 1px;
+    line-height: 1;
+  }
+  .section-title span { color: var(--accent); }
+  .view-all {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--accent2); letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none; border-bottom: 1px solid var(--accent2);
+    padding-bottom: 2px; cursor: pointer; background: none; border-top: none; border-left: none; border-right: none;
+    transition: opacity 0.2s;
+  }
+  .view-all:hover { opacity: 0.7; }
+
+  .featured-event {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: var(--border); margin-bottom: 2px;
+  }
+  .featured-left {
+    background: var(--surface);
+    padding: 48px; position: relative; overflow: hidden;
+  }
+  .featured-left::before {
+    content: attr(data-cat);
+    position: absolute; top: -20px; right: -20px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 120px;
+    color: rgba(255,255,255,0.03); line-height: 1; pointer-events: none;
+  }
+  .featured-right {
+    background: var(--accent);
+    padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .event-cat-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 4px 10px;
+    background: var(--surface2); color: var(--accent2);
+    margin-bottom: 20px;
+  }
+  .event-title-big {
+    font-family: 'Bebas Neue', sans-serif; font-size: 52px;
+    line-height: 1; letter-spacing: 1px; margin-bottom: 16px;
+  }
+  .event-meta { display: flex; flex-direction: column; gap: 8px; }
+  .event-meta-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .event-meta-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.6; }
+  .featured-right .num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 80px;
+    color: #000; line-height: 1;
+  }
+  .featured-right .month {
+    font-family: 'Space Mono', monospace; font-size: 14px;
+    color: #000; opacity: 0.6; text-transform: uppercase; letter-spacing: 3px;
+  }
+  .featured-right .register-btn {
+    background: #000; color: var(--accent);
+    border: none; padding: 14px 28px;
+    font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+    text-transform: uppercase; align-self: flex-start;
+  }
+  .featured-right .register-btn:hover { background: var(--bg); color: var(--text); }
+
+  /* EVENT GRID */
+  .events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); }
+  .event-card {
+    background: var(--surface); padding: 32px;
+    transition: background 0.3s; cursor: pointer; position: relative;
+    overflow: hidden;
+  }
+  .event-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent); transform: scaleX(0); transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .event-card:hover { background: var(--surface2); }
+  .event-card:hover::after { transform: scaleX(1); }
+  .card-date {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--text-muted); letter-spacing: 1px; margin-bottom: 16px;
+  }
+  .card-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+  .card-org { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .tag {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    padding: 3px 8px; border: 1px solid var(--border);
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .tag.tech { border-color: var(--accent2); color: var(--accent2); }
+  .tag.cultural { border-color: var(--accent3); color: var(--accent3); }
+  .tag.sports { border-color: var(--green); color: var(--green); }
+  .tag.academic { border-color: var(--accent); color: var(--accent); }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-spots { font-size: 12px; color: var(--text-muted); }
+  .card-spots strong { color: var(--green); }
+  .card-register {
+    background: none; border: 1px solid var(--accent);
+    color: var(--accent); padding: 6px 14px;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .card-register:hover { background: var(--accent); color: #000; }
+
+  /* ── EVENTS PAGE ── */
+  .events-page-header {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .events-page-header h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 72px; letter-spacing: 2px;
+  }
+  .events-page-header h2 span { color: var(--accent); }
+
+  .filter-bar {
+    padding: 24px 40px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .filter-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-right: 8px; }
+  .filter-btn {
+    background: none; border: 1px solid var(--border); color: var(--text-muted);
+    padding: 7px 18px; font-family: 'Space Mono', monospace; font-size: 11px;
+    cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); color: #000; border-color: var(--accent);
+  }
+  .search-box {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 0;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  .search-box input {
+    background: none; border: none; color: var(--text);
+    padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+    outline: none; width: 200px;
+  }
+  .search-box input::placeholder { color: var(--text-muted); }
+  .search-box button {
+    background: var(--surface2); border: none; border-left: 1px solid var(--border);
+    color: var(--text-muted); padding: 8px 12px; cursor: pointer; font-size: 14px;
+  }
+
+  .all-events-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); margin: 2px 0; }
+
+  /* ── REGISTER PAGE ── */
+  .register-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 64px);
+  }
+  .register-left {
+    background: var(--accent);
+    padding: 80px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .register-left::before {
+    content: 'REG'; position: absolute; bottom: -40px; right: -20px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 200px;
+    color: rgba(0,0,0,0.08); line-height: 1; pointer-events: none;
+  }
+  .register-left h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 72px;
+    color: #000; line-height: 0.95; letter-spacing: 1px;
+  }
+  .register-left .tagline { font-size: 15px; color: rgba(0,0,0,0.65); margin-top: 16px; max-width: 320px; line-height: 1.6; }
+  .benefits { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .benefit {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; color: rgba(0,0,0,0.75); font-weight: 500;
+  }
+  .benefit-icon { width: 28px; height: 28px; background: rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .register-right { background: var(--surface); padding: 80px; overflow-y: auto; }
+  .register-right h3 { font-family: 'Bebas Neue', sans-serif; font-size: 36px; margin-bottom: 40px; letter-spacing: 1px; }
+
+  .form-group { margin-bottom: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-label {
+    display: block; font-family: 'Space Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.2s; appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-select { cursor: pointer; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
+  .form-check input[type=checkbox] { accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+  .form-check label { font-size: 13px; color: var(--text-muted); line-height: 1.5; cursor: pointer; }
+  .submit-btn {
+    width: 100%; background: var(--accent); color: #000;
+    border: none; padding: 16px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--accent2); transform: translateY(-2px); }
+  .success-msg {
+    display: none; text-align: center; padding: 40px 20px;
+  }
+  .success-icon { font-size: 64px; margin-bottom: 20px; }
+  .success-msg h3 { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--green); margin-bottom: 12px; }
+  .success-msg p { color: var(--text-muted); font-size: 14px; }
+
+  /* ── DASHBOARD PAGE ── */
+  .dashboard-header {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .dashboard-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 56px; letter-spacing: 2px; }
+  .dashboard-header h2 span { color: var(--accent2); }
+  .dashboard-header .welcome { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-family: 'Space Mono', monospace; }
+  .dashboard-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+    background: var(--border); padding: 2px; margin: 2px 0;
+  }
+  .dash-stat {
+    background: var(--surface); padding: 32px;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .dash-stat:hover { border-color: var(--accent); }
+  .dash-stat-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 52px;
+    line-height: 1; margin-bottom: 8px;
+  }
+  .dash-stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 2px; background: var(--border); margin: 2px 0; }
+  .panel { background: var(--surface); padding: 32px; }
+  .panel-title {
+    font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 24px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .reg-list { display: flex; flex-direction: column; gap: 2px; }
+  .reg-item {
+    display: flex; align-items: center; gap: 16px; padding: 16px;
+    background: var(--surface2); transition: background 0.2s; cursor: pointer;
+  }
+  .reg-item:hover { background: var(--bg); }
+  .reg-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+    color: var(--text-muted); width: 40px; flex-shrink: 0;
+  }
+  .reg-info { flex: 1; }
+  .reg-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .reg-event { font-size: 12px; color: var(--text-muted); }
+  .reg-status {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    padding: 4px 10px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .status-confirmed { background: rgba(64,224,144,0.15); color: var(--green); }
+  .status-pending { background: rgba(240,224,64,0.15); color: var(--accent); }
+  .status-waitlist { background: rgba(240,64,160,0.15); color: var(--accent3); }
+  .activity-list { display: flex; flex-direction: column; gap: 16px; }
+  .activity-item { display: flex; gap: 12px; align-items: flex-start; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .activity-text { font-size: 13px; line-height: 1.5; }
+  .activity-text strong { font-weight: 600; }
+  .activity-time { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .mini-calendar { }
+  .cal-header { text-align: center; font-family: 'Space Mono', monospace; font-size: 12px; margin-bottom: 16px; color: var(--text-muted); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day { text-align: center; padding: 6px 2px; font-size: 11px; cursor: pointer; }
+  .cal-day.header { color: var(--text-muted); font-size: 10px; text-transform: uppercase; font-family: 'Space Mono', monospace; }
+  .cal-day.today { background: var(--accent); color: #000; font-weight: 700; }
+  .cal-day.has-event { color: var(--accent2); border-bottom: 2px solid var(--accent2); }
+  .cal-day.other-month { opacity: 0.3; }
+
+  /* ── ADMIN PAGE ── */
+  .admin-layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 32px 0; }
+  .sidebar-menu { list-style: none; }
+  .sidebar-menu li { }
+  .sidebar-menu a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 28px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); text-decoration: none; transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar-menu a:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-menu a.active { color: var(--accent); border-color: var(--accent); background: rgba(240,224,64,0.05); }
+  .sidebar-section { padding: 16px 28px 8px; font-family: 'Space Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-top: 8px; }
+  .admin-content { padding: 40px; overflow-y: auto; }
+  .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .admin-top h3 { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 2px; }
+  .add-btn {
+    background: var(--accent); color: #000; border: none;
+    padding: 10px 24px; font-family: 'Space Mono', monospace;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .add-btn:hover { background: var(--accent2); }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    text-align: left; padding: 12px 16px;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td { padding: 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .data-table tr:hover td { background: var(--surface2); }
+  .table-actions { display: flex; gap: 8px; }
+  .action-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); padding: 5px 12px;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.danger:hover { border-color: var(--red); color: var(--red); }
+  .progress-bar { height: 4px; background: var(--border); margin-top: 4px; }
+  .progress-fill { height: 100%; background: var(--green); transition: width 0.5s; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    z-index: 1000; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 40px; max-width: 560px; width: 90%; max-height: 85vh; overflow-y: auto;
+    transform: translateY(20px); transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .modal-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1px; }
+  .modal-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; }
+  .modal-close:hover { color: var(--red); }
+  .modal-event-info { display: flex; gap: 16px; margin-bottom: 28px; padding: 16px; background: var(--surface2); }
+  .modal-event-info .mdate { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--accent); line-height: 1; margin-right: 8px; }
+  .modal-event-info .minfo { flex: 1; }
+  .modal-event-info .mtitle { font-weight: 600; margin-bottom: 4px; }
+  .modal-event-info .mmeta { font-size: 12px; color: var(--text-muted); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; z-index: 2000;
+    background: var(--surface); border: 1px solid var(--green);
+    padding: 16px 24px; min-width: 280px;
+    display: flex; align-items: center; gap: 12px;
+    transform: translateX(200%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    font-size: 14px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 20px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .events-grid, .all-events-grid { grid-template-columns: 1fr 1fr; }
+    .featured-event { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .register-layout { grid-template-columns: 1fr; }
+    .register-left { padding: 48px 32px; min-height: auto; }
+    .register-right { padding: 40px 32px; }
+    .admin-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero { padding: 40px 20px; }
+    .section { padding: 60px 20px; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat { min-width: 50%; }
+  }
+  @media (max-width: 600px) {
+    .events-grid, .all-events-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 56px; }
+    .filter-bar { gap: 8px; }
+    .search-box { width: 100%; margin-left: 0; }
+    .search-box input { width: 100%; }
+  }
+  .mobile-nav {
+    position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 24px; display: none; flex-direction: column; gap: 8px;
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a {
+    color: var(--text-muted); text-decoration: none; font-size: 14px;
+    padding: 12px; border-bottom: 1px solid var(--border); font-weight: 500;
+  }
+  .mobile-nav a:hover, .mobile-nav a.active { color: var(--accent); }
+
+  /* CHART STYLES */
+  .chart-wrap { margin-top: 20px; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 120px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar { width: 100%; background: var(--surface2); position: relative; border-top: 2px solid var(--accent); transition: height 0.5s; }
+  .bar-val { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); }
+  .bar-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* CATEGORY COLORS */
+  .cat-tech { color: var(--accent2); }
+  .cat-cultural { color: var(--accent3); }
+  .cat-sports { color: var(--green); }
+  .cat-academic { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Even<span>Tech</span></div>
+  <div class="nav-links">
+    <a href="#" class="active" onclick="showPage('home',this)">Home</a>
+    <a href="#" onclick="showPage('events',this)">Events</a>
+    <a href="#" onclick="showPage('register',this)">Register</a>
+    <a href="#" onclick="showPage('dashboard',this)">Dashboard</a>
+    <a href="#" onclick="showPage('admin',this)">Admin</a>
+  </div>
+  <button class="nav-cta" onclick="showPage('register',null);document.querySelectorAll('.nav-links a')[2].classList.add('active')">Join Event</button>
+  <div class="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#" onclick="showPage('home',null);closeMobileNav()">Home</a>
+  <a href="#" onclick="showPage('events',null);closeMobileNav()">Events</a>
+  <a href="#" onclick="showPage('register',null);closeMobileNav()">Register</a>
+  <a href="#" onclick="showPage('dashboard',null);closeMobileNav()">Dashboard</a>
+  <a href="#" onclick="showPage('admin',null);closeMobileNav()">Admin</a>
+</div>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-tag">Campus Event Management System</div>
+    <h1>
+      <span class="line1">DISCOVER</span>
+      <span class="line2">CONNECT.</span>
+      <span class="line3">BELONG</span>
+    </h1>
+    <p class="hero-sub">Your complete platform for discovering, registering, and managing college events — tech fests, cultural nights, sports tournaments, and everything in between.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('events',null)">Browse Events</button>
+      <button class="btn-outline" onclick="showPage('register',null)">Register Now</button>
+    </div>
+  </div>
+
+  <div class="stats-bar" style="margin: 0 40px; border-top: 1px solid var(--border);">
+    <div class="stat"><div class="stat-num">48+</div><div class="stat-label">Active Events</div></div>
+    <div class="stat"><div class="stat-num">3.2K</div><div class="stat-label">Registered Students</div></div>
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Departments</div></div>
+    <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+  </div>
+
+  <!-- FEATURED EVENT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Featured <span>Event</span></div>
+      <button class="view-all" onclick="showPage('events',null)">View All Events →</button>
+    </div>
+    <div class="featured-event">
+      <div class="featured-left" data-cat="TECHFEST">
+        <div class="event-cat-badge">🔬 Technical</div>
+        <div class="event-title-big">TechFest<br>2025 Hackathon</div>
+        <div class="event-meta">
+          <div class="event-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            April 15–16, 2025 · 9:00 AM
+          </div>
+          <div class="event-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Main Auditorium, Block A
+          </div>
+          <div class="event-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Organized by CSE Department &amp; IEEE Student Chapter
+          </div>
+          <div class="event-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            36-Hour Hackathon · 24h remaining to register
+          </div>
+        </div>
+        <div style="margin-top:24px; font-size:13px; color:var(--text-muted); line-height:1.7;">
+          Build innovative solutions for real-world problems. Prize pool of ₹2,00,000. Open to all students. Solo or team of up to 4. Register before seats fill up!
+        </div>
+      </div>
+      <div class="featured-right">
+        <div>
+          <div class="month">APRIL</div>
+          <div class="num">15</div>
+          <div style="font-family:'Space Mono',monospace;font-size:12px;color:rgba(0,0,0,0.6);margin-top:4px;">2025 · FRI</div>
+        </div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:11px;color:rgba(0,0,0,0.5);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Prize Pool</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:#000;line-height:1;">₹2,00,000</div>
+          <div style="margin-top:16px;font-size:13px;color:rgba(0,0,0,0.6);">Spots Left: <strong style="color:#000">23 / 200</strong></div>
+          <div class="progress-bar" style="background:rgba(0,0,0,0.15);margin-top:8px;">
+            <div class="progress-fill" style="width:88.5%;background:#000;"></div>
+          </div>
+        </div>
+        <button class="register-btn" onclick="openModal('TechFest 2025 Hackathon','April 15–16','Main Auditorium','CSE Dept & IEEE','Technical')">Register Now →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPCOMING EVENTS GRID -->
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <div class="section-title">Upcoming <span>Events</span></div>
+      <button class="view-all" onclick="showPage('events',null)">All Events →</button>
+    </div>
+    <div class="events-grid" id="home-events-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ EVENTS PAGE ══════════════ -->
+<div class="page" id="page-events">
+  <div class="events-page-header">
+    <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">// APRIL 2025</div>
+    <h2>All <span>Events</span></h2>
+    <p style="color:var(--text-muted);margin-top:12px;font-size:14px;">Showing <span id="event-count">0</span> events across all departments</p>
+  </div>
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="filterEvents('all',this)">All</button>
+    <button class="filter-btn" onclick="filterEvents('technical',this)">Technical</button>
+    <button class="filter-btn" onclick="filterEvents('cultural',this)">Cultural</button>
+    <button class="filter-btn" onclick="filterEvents('sports',this)">Sports</button>
+    <button class="filter-btn" onclick="filterEvents('academic',this)">Academic</button>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search events…" oninput="filterEvents('search',null)">
+      <button>⌕</button>
+    </div>
+  </div>
+  <div class="all-events-grid" id="all-events-grid"></div>
+</div>
+
+<!-- ══════════════ REGISTER PAGE ══════════════ -->
+<div class="page" id="page-register">
+  <div class="register-layout">
+    <div class="register-left">
+      <div>
+        <div style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(0,0,0,0.5);margin-bottom:20px;">// REGISTRATION</div>
+        <h2>JOIN THE<br>ACTION.</h2>
+        <p class="tagline">Register for college events in seconds. Get your confirmation, reminders, and updates — all in one place.</p>
+      </div>
+      <div class="benefits">
+        <div class="benefit"><div class="benefit-icon">⚡</div>Instant confirmation via email</div>
+        <div class="benefit"><div class="benefit-icon">🎟</div>Digital event pass &amp; QR code</div>
+        <div class="benefit"><div class="benefit-icon">📱</div>Real-time event updates</div>
+        <div class="benefit"><div class="benefit-icon">🏆</div>Participation certificates</div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:rgba(0,0,0,0.4);letter-spacing:1px;">EVENTECH © 2025</div>
+    </div>
+    <div class="register-right">
+      <div id="reg-form-wrap">
+        <h3>Event Registration</h3>
+        <div class="form-group">
+          <label class="form-label">Select Event</label>
+          <select class="form-select" id="reg-event">
+            <option value="">— Choose an event —</option>
+            <option>TechFest 2025 Hackathon</option>
+            <option>Cultural Night — Rang De Basanti</option>
+            <option>Inter-College Cricket Tournament</option>
+            <option>Research Paper Symposium</option>
+            <option>Robotics Workshop</option>
+            <option>Dance Competition</option>
+            <option>Debate Championship</option>
+            <option>Photography Contest</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" placeholder="Arjun" id="reg-fname">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" placeholder="Sharma" id="reg-lname">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">College Email</label>
+          <input class="form-input" type="email" placeholder="21cs042@college.edu.in" id="reg-email">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Student ID</label>
+            <input class="form-input" type="text" placeholder="21CS042" id="reg-id">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <select class="form-select" id="reg-dept">
+              <option value="">— Select —</option>
+              <option>Computer Science</option>
+              <option>Electronics</option>
+              <option>Mechanical</option>
+              <option>Civil</option>
+              <option>Chemical</option>
+              <option>Mathematics</option>
+              <option>Physics</option>
+              <option>Management</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Year</label>
+            <select class="form-select" id="reg-year">
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option selected>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-input" type="tel" placeholder="+91 98765 43210" id="reg-phone">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Team Name (if applicable)</label>
+          <input class="form-input" type="text" placeholder="Leave blank for solo entry">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Special Requirements / Message</label>
+          <textarea class="form-textarea" placeholder="Any dietary requirements, accessibility needs, etc."></textarea>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="terms" checked>
+          <label for="terms">I agree to the event terms and conditions and confirm that the information provided is accurate.</label>
+        </div>
+        <br>
+        <button class="submit-btn" onclick="submitRegistration()">SUBMIT REGISTRATION</button>
+      </div>
+      <div class="success-msg" id="reg-success">
+        <div class="success-icon">✅</div>
+        <h3>Registration Successful!</h3>
+        <p>Your registration has been confirmed. Check your email for the event pass and further details.</p>
+        <br>
+        <div style="font-family:'Space Mono',monospace;font-size:20px;letter-spacing:4px;color:var(--accent);margin:20px 0;">REG-<span id="reg-code"></span></div>
+        <button class="btn-primary" style="margin-top:16px" onclick="resetForm()">Register for Another Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD PAGE ══════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard-header">
+    <div>
+      <div class="welcome">// STUDENT DASHBOARD</div>
+      <h2>My <span>Events</span></h2>
+    </div>
+    <button class="add-btn" onclick="showPage('register',null)">+ Register for Event</button>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent)">5</div><div class="dash-stat-label">Events Registered</div></div>
+    <div class="dash-stat"><div class="dash-stat-num" style="color:var(--green)">3</div><div class="dash-stat-label">Confirmed</div></div>
+    <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent2)">1</div><div class="dash-stat-label">Upcoming This Week</div></div>
+    <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent3)">2</div><div class="dash-stat-label">Certificates Earned</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">My Registrations <span style="color:var(--accent);font-size:18px;font-family:'Bebas Neue',sans-serif;">5</span></div>
+      <div class="reg-list">
+        <div class="reg-item"><div class="reg-num">01</div><div class="reg-info"><div class="reg-name">TechFest 2025 Hackathon</div><div class="reg-event">April 15–16 · Main Auditorium · Technical</div></div><div class="reg-status status-confirmed">Confirmed</div></div>
+        <div class="reg-item"><div class="reg-num">02</div><div class="reg-info"><div class="reg-name">Cultural Night — Rang De Basanti</div><div class="reg-event">April 20 · Open Air Theatre · Cultural</div></div><div class="reg-status status-confirmed">Confirmed</div></div>
+        <div class="reg-item"><div class="reg-num">03</div><div class="reg-info"><div class="reg-name">Inter-College Cricket Tournament</div><div class="reg-event">April 22 · Sports Ground B · Sports</div></div><div class="reg-status status-confirmed">Confirmed</div></div>
+        <div class="reg-item"><div class="reg-num">04</div><div class="reg-info"><div class="reg-name">Research Paper Symposium</div><div class="reg-event">April 28 · Seminar Hall 3 · Academic</div></div><div class="reg-status status-pending">Pending</div></div>
+        <div class="reg-item"><div class="reg-num">05</div><div class="reg-info"><div class="reg-name">Robotics Workshop</div><div class="reg-event">May 2 · Lab C-204 · Technical</div></div><div class="reg-status status-waitlist">Waitlist</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">April Calendar</div>
+      <div class="mini-calendar">
+        <div class="cal-header">APRIL 2025</div>
+        <div class="cal-grid" id="mini-cal"></div>
+      </div>
+      <div style="margin-top:24px;">
+        <div class="panel-title" style="margin-bottom:16px;">Recent Activity</div>
+        <div class="activity-list">
+          <div class="activity-item"><div class="activity-dot" style="background:var(--green)"></div><div><div class="activity-text"><strong>Confirmed</strong> for TechFest 2025 Hackathon</div><div class="activity-time">2 hours ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--accent)"></div><div><div class="activity-text"><strong>Registered</strong> for Research Paper Symposium</div><div class="activity-time">Yesterday, 4:30 PM</div></div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--accent3)"></div><div><div class="activity-text">Added to <strong>Waitlist</strong> for Robotics Workshop</div><div class="activity-time">2 days ago</div></div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--accent2)"></div><div><div class="activity-text">Received <strong>certificate</strong> for Web Dev Bootcamp</div><div class="activity-time">Last week</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bar Chart -->
+  <div class="panel" style="margin:2px 0;background:var(--surface);padding:32px;">
+    <div class="panel-title">Event Registrations — This Month</div>
+    <div class="chart-wrap">
+      <div class="bar-chart" id="bar-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN PAGE ══════════════ -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="sidebar">
+      <div style="padding:0 28px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;">Admin Panel</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-top:4px;">EvenTech</div>
+      </div>
+      <div class="sidebar-section">Main</div>
+      <ul class="sidebar-menu">
+        <li><a href="#" class="active" onclick="switchAdmin('events',this)">📋 Manage Events</a></li>
+        <li><a href="#" onclick="switchAdmin('registrations',this)">👥 Registrations</a></li>
+        <li><a href="#" onclick="switchAdmin('analytics',this)">📊 Analytics</a></li>
+      </ul>
+      <div class="sidebar-section">Settings</div>
+      <ul class="sidebar-menu">
+        <li><a href="#" onclick="switchAdmin('settings',this)">⚙️ Settings</a></li>
+        <li><a href="#" onclick="showPage('home',null)">🏠 Back to Site</a></li>
+      </ul>
+    </div>
+    <div class="admin-content" id="admin-content">
+      <!-- Events Table (default) -->
+      <div id="admin-events">
+        <div class="admin-top">
+          <h3>Manage Events</h3>
+          <button class="add-btn" onclick="openAddEventModal()">+ Add Event</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Event Name</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Registrations</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-events-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Registrations Table -->
+      <div id="admin-registrations" style="display:none">
+        <div class="admin-top"><h3>All Registrations</h3></div>
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Student</th><th>Event</th><th>Dept</th><th>Date</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>001</td><td>Arjun Sharma</td><td>TechFest Hackathon</td><td>CSE</td><td>Apr 10</td><td><span class="reg-status status-confirmed">Confirmed</span></td><td><div class="table-actions"><button class="action-btn">View</button><button class="action-btn danger">Remove</button></div></td></tr>
+            <tr><td>002</td><td>Priya Patel</td><td>Cultural Night</td><td>ECE</td><td>Apr 11</td><td><span class="reg-status status-confirmed">Confirmed</span></td><td><div class="table-actions"><button class="action-btn">View</button><button class="action-btn danger">Remove</button></div></td></tr>
+            <tr><td>003</td><td>Rahul Mehta</td><td>Cricket Tournament</td><td>MECH</td><td>Apr 12</td><td><span class="reg-status status-pending">Pending</span></td><td><div class="table-actions"><button class="action-btn">View</button><button class="action-btn danger">Remove</button></div></td></tr>
+            <tr><td>004</td><td>Sneha Reddy</td><td>Research Symposium</td><td>MATH</td><td>Apr 12</td><td><span class="reg-status status-waitlist">Waitlist</span></td><td><div class="table-actions"><button class="action-btn">View</button><button class="action-btn danger">Remove</button></div></td></tr>
+            <tr><td>005</td><td>Karan Joshi</td><td>Robotics Workshop</td><td>CSE</td><td>Apr 13</td><td><span class="reg-status status-confirmed">Confirmed</span></td><td><div class="table-actions"><button class="action-btn">View</button><button class="action-btn danger">Remove</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Analytics -->
+      <div id="admin-analytics" style="display:none">
+        <div class="admin-top"><h3>Analytics</h3></div>
+        <div class="dashboard-grid" style="margin-bottom:2px;">
+          <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent)">48</div><div class="dash-stat-label">Total Events</div></div>
+          <div class="dash-stat"><div class="dash-stat-num" style="color:var(--green)">3,240</div><div class="dash-stat-label">Total Registrations</div></div>
+          <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent2)">87%</div><div class="dash-stat-label">Fill Rate</div></div>
+          <div class="dash-stat"><div class="dash-stat-num" style="color:var(--accent3)">12</div><div class="dash-stat-label">Departments</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Category Distribution</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);margin-top:16px;">
+            <div style="background:var(--surface2);padding:24px;text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--accent2)">15</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Technical</div></div>
+            <div style="background:var(--surface2);padding:24px;text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--accent3)">18</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Cultural</div></div>
+            <div style="background:var(--surface2);padding:24px;text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--green)">10</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Sports</div></div>
+            <div style="background:var(--surface2);padding:24px;text-align:center;"><div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--accent)">5</div><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Academic</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="admin-settings" style="display:none">
+        <div class="admin-top"><h3>Settings</h3></div>
+        <div class="panel">
+          <div class="panel-title">General Settings</div>
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label">College / Institution Name</label>
+            <input class="form-input" type="text" value="National Institute of Technology">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Admin Email</label>
+              <input class="form-input" type="email" value="events@nit.edu.in">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Academic Year</label>
+              <input class="form-input" type="text" value="2024–2025">
+            </div>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="notif" checked>
+            <label for="notif">Send email notifications for new registrations</label>
+          </div>
+          <div class="form-check" style="margin-top:12px;">
+            <input type="checkbox" id="auto" checked>
+            <label for="auto">Auto-confirm registrations (disable for manual approval)</label>
+          </div>
+          <br>
+          <button class="add-btn" onclick="showToast('✅','Settings saved successfully!')">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Quick Register -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Quick Register</h3>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-event-info" id="modal-event-info"></div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" placeholder="Your Name" id="m-name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">College Email</label>
+      <input class="form-input" type="email" placeholder="you@college.edu.in" id="m-email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Student ID</label>
+      <input class="form-input" type="text" placeholder="21CS042" id="m-id">
+    </div>
+    <button class="submit-btn" style="font-size:18px;" onclick="submitModal()">REGISTER NOW</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Event (Admin) -->
+<div class="modal-overlay" id="add-event-modal" onclick="closeAddModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add New Event</h3>
+      <button class="modal-close" onclick="document.getElementById('add-event-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Name</label>
+      <input class="form-input" type="text" placeholder="e.g. Annual Tech Summit" id="ae-name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="ae-cat">
+          <option>Technical</option><option>Cultural</option><option>Sports</option><option>Academic</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" id="ae-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Venue</label>
+        <input class="form-input" type="text" placeholder="Main Auditorium" id="ae-venue">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Capacity</label>
+        <input class="form-input" type="number" placeholder="200" id="ae-cap">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Organizer / Department</label>
+      <input class="form-input" type="text" placeholder="CSE Department" id="ae-org">
+    </div>
+    <button class="submit-btn" style="font-size:18px;" onclick="addEvent()">ADD EVENT</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────
+const eventsData = [
+  { id:1, name:'Cultural Night — Rang De Basanti', cat:'cultural', date:'Apr 20', day:20, org:'Cultural Committee', venue:'Open Air Theatre', spots:45, total:300, tags:['Cultural','Dance','Music'] },
+  { id:2, name:'Inter-College Cricket Tournament', cat:'sports', date:'Apr 22–24', day:22, org:'Sports Club', venue:'Sports Ground B', spots:12, total:120, tags:['Sports','Cricket'] },
+  { id:3, name:'Research Paper Symposium', cat:'academic', date:'Apr 28', day:28, org:'Research Cell', venue:'Seminar Hall 3', spots:60, total:100, tags:['Academic','Research'] },
+  { id:4, name:'Robotics Workshop', cat:'technical', date:'May 2', day:2, org:'Robotics Club', venue:'Lab C-204', spots:5, total:40, tags:['Technical','Robotics'] },
+  { id:5, name:'Dance Competition — Solo & Group', cat:'cultural', date:'May 5', day:5, org:'Cultural Committee', venue:'Main Stage', spots:80, total:150, tags:['Cultural','Dance'] },
+  { id:6, name:'Debate Championship', cat:'academic', date:'May 8', day:8, org:'Literary Club', venue:'Seminar Hall 1', spots:30, total:64, tags:['Academic','Debate'] },
+  { id:7, name:'Photography Contest', cat:'cultural', date:'May 10', day:10, org:'Photography Club', venue:'Campus-wide', spots:55, total:100, tags:['Cultural','Photography'] },
+  { id:8, name:'AI/ML Bootcamp', cat:'technical', date:'May 12–14', day:12, org:'CSE Dept & GDSC', venue:'Computer Lab 1', spots:8, total:60, tags:['Technical','AI','ML'] },
+  { id:9, name:'Basketball League', cat:'sports', date:'May 15', day:15, org:'Sports Club', venue:'Basketball Court', spots:20, total:80, tags:['Sports','Basketball'] },
+];
+
+let currentFilter = 'all';
+
+// ── PAGE NAVIGATION ───────────────────────────
+function showPage(id, linkEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+  window.scrollTo(0,0);
+  if (id==='events') renderAllEvents();
+  if (id==='admin') renderAdminTable();
+}
+
+// ── RENDER EVENTS ─────────────────────────────
+function tagClass(t) {
+  const m = {Technical:'tech',Cultural:'cultural',Sports:'sports',Academic:'academic'};
+  return m[t] || '';
+}
+
+function eventCard(ev) {
+  const pct = Math.round((1 - ev.spots/ev.total)*100);
+  const spotsColor = ev.spots < 20 ? 'var(--red)' : 'var(--green)';
+  return `
+  <div class="event-card" onclick="openModal('${ev.name}','${ev.date}','${ev.venue}','${ev.org}','${ev.cat}')">
+    <div class="card-date">// ${ev.date} · ${ev.venue}</div>
+    <div class="card-title">${ev.name}</div>
+    <div class="card-org">by ${ev.org}</div>
+    <div class="card-tags">${ev.tags.map(t=>`<span class="tag ${tagClass(t)}">${t}</span>`).join('')}</div>
+    <div style="margin-bottom:12px;">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;">
+        <span style="font-size:11px;color:var(--text-muted)">${pct}% full</span>
+        <span style="font-size:11px;color:${spotsColor};font-weight:600">${ev.spots} spots left</span>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span></span>
+      <button class="card-register" onclick="event.stopPropagation();openModal('${ev.name}','${ev.date}','${ev.venue}','${ev.org}','${ev.cat}')">Register →</button>
+    </div>
+  </div>`;
+}
+
+function renderHomeEvents() {
+  document.getElementById('home-events-grid').innerHTML = eventsData.slice(0,6).map(eventCard).join('');
+}
+
+function renderAllEvents() {
+  let data = eventsData;
+  if (currentFilter !== 'all') data = data.filter(e => e.cat === currentFilter);
+  const search = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+  if (search) data = data.filter(e => e.name.toLowerCase().includes(search) || e.org.toLowerCase().includes(search));
+  document.getElementById('event-count').textContent = data.length;
+  document.getElementById('all-events-grid').innerHTML = data.length ? data.map(eventCard).join('') : '<div style="padding:60px;text-align:center;color:var(--text-muted);font-family:Space Mono,monospace;font-size:13px;">No events found.</div>';
+}
+
+function filterEvents(cat, btn) {
+  if (btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (cat !== 'search') currentFilter = cat;
+  renderAllEvents();
+}
+
+// ── MINI CALENDAR ─────────────────────────────
+function renderMiniCalendar() {
+  const cal = document.getElementById('mini-cal');
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const eventDays = [15,16,20,22,23,24,28];
+  let html = days.map(d => `<div class="cal-day header">${d}</div>`).join('');
+  // April 2025 starts on Tuesday (index 2)
+  for (let i=0;i<2;i++) html += `<div class="cal-day other-month">${29+i}</div>`;
+  for (let d=1;d<=30;d++) {
+    const isToday = d===14, hasEvent = eventDays.includes(d);
+    html += `<div class="cal-day ${isToday?'today':''} ${hasEvent&&!isToday?'has-event':''}">${d}</div>`;
+  }
+  cal.innerHTML = html;
+}
+
+// ── BAR CHART ────────────────────────────────
+function renderBarChart() {
+  const data = [{l:'Tech',v:42,c:'var(--accent2)'},{l:'Cultural',v:78,c:'var(--accent3)'},{l:'Sports',v:35,c:'var(--green)'},{l:'Academic',v:28,c:'var(--accent)'},{l:'Workshop',v:19,c:'var(--text-muted)'}];
+  const max = Math.max(...data.map(d=>d.v));
+  document.getElementById('bar-chart').innerHTML = data.map(d => `
+    <div class="bar-wrap">
+      <div class="bar-val">${d.v}</div>
+      <div class="bar" style="height:${(d.v/max)*100}px;border-color:${d.c};"></div>
+      <div class="bar-lbl">${d.l}</div>
+    </div>`).join('');
+}
+
+// ── MODAL ─────────────────────────────────────
+function openModal(name, date, venue, org, cat) {
+  const catColors = {technical:'var(--accent2)',cultural:'var(--accent3)',sports:'var(--green)',academic:'var(--accent)'};
+  document.getElementById('modal-event-info').innerHTML = `
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:${catColors[cat]||'var(--accent)'};line-height:1;margin-right:12px;">${date.split('–')[0].replace(/[^0-9]/g,'')}</div>
+    <div class="minfo">
+      <div class="mtitle">${name}</div>
+      <div class="mmeta">📍 ${venue} · ${org}</div>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e) { if (e.target===document.getElementById('modal-overlay')) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function submitModal() {
+  const name = document.getElementById('m-name').value;
+  const email = document.getElementById('m-email').value;
+  if (!name||!email) { showToast('⚠️','Please fill in all fields.'); return; }
+  closeModalDirect();
+  showToast('✅',`Registered! Confirmation sent to ${email}`);
+}
+
+// ── REGISTRATION FORM ─────────────────────────
+function submitRegistration() {
+  const ev = document.getElementById('reg-event').value;
+  const fn = document.getElementById('reg-fname').value;
+  const ln = document.getElementById('reg-lname').value;
+  const em = document.getElementById('reg-email').value;
+  const id = document.getElementById('reg-id').value;
+  if (!ev||!fn||!ln||!em||!id) { showToast('⚠️','Please fill in all required fields.'); return; }
+  document.getElementById('reg-form-wrap').style.display = 'none';
+  document.getElementById('reg-success').style.display = 'block';
+  document.getElementById('reg-code').textContent = Math.random().toString(36).substr(2,8).toUpperCase();
+}
+function resetForm() {
+  document.getElementById('reg-form-wrap').style.display = 'block';
+  document.getElementById('reg-success').style.display = 'none';
+  document.querySelectorAll('.form-input,.form-select,.form-textarea').forEach(el => { if(el.id !== 'reg-year') el.value=''; });
+}
+
+// ── ADMIN TABLE ───────────────────────────────
+function renderAdminTable() {
+  const tbody = document.getElementById('admin-events-tbody');
+  if (!tbody) return;
+  const all = [{ name:'TechFest 2025 Hackathon', cat:'Technical', date:'Apr 15', reg:177, cap:200, status:'Active' }, ...eventsData.map((e,i)=>({ name:e.name, cat:e.cat.charAt(0).toUpperCase()+e.cat.slice(1), date:e.date, reg:e.total-e.spots, cap:e.total, status:'Active' }))];
+  tbody.innerHTML = all.slice(0,8).map((e,i)=>{
+    const pct = Math.round(e.reg/e.cap*100);
+    return `<tr>
+      <td style="font-family:'Space Mono',monospace;color:var(--text-muted)">${String(i+1).padStart(2,'0')}</td>
+      <td><strong>${e.name}</strong></td>
+      <td><span class="tag ${tagClass(e.cat)}">${e.cat}</span></td>
+      <td style="font-family:'Space Mono',monospace;font-size:12px;color:var(--text-muted)">${e.date}</td>
+      <td><div style="font-size:13px">${e.reg}/${e.cap}</div><div class="progress-bar" style="margin-top:4px"><div class="progress-fill" style="width:${pct}%"></div></div></td>
+      <td><span class="reg-status status-confirmed">Active</span></td>
+      <td><div class="table-actions"><button class="action-btn">Edit</button><button class="action-btn danger" onclick="this.closest('tr').remove();showToast('🗑️','Event deleted.')">Delete</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function switchAdmin(section, el) {
+  document.querySelectorAll('.sidebar-menu a').forEach(a=>a.classList.remove('active'));
+  if(el) el.classList.add('active');
+  ['events','registrations','analytics','settings'].forEach(s=>{
+    const el=document.getElementById('admin-'+s);
+    if(el) el.style.display = s===section ? 'block' : 'none';
+  });
+}
+
+function openAddEventModal() { document.getElementById('add-event-modal').classList.add('open'); }
+function closeAddModal(e) { if(e.target===document.getElementById('add-event-modal')) document.getElementById('add-event-modal').classList.remove('open'); }
+
+function addEvent() {
+  const name = document.getElementById('ae-name').value;
+  if (!name) { showToast('⚠️','Please enter event name.'); return; }
+  document.getElementById('add-event-modal').classList.remove('open');
+  showToast('✅',`"${name}" added successfully!`);
+  const tbody = document.getElementById('admin-events-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td style="font-family:'Space Mono',monospace;color:var(--text-muted)">--</td><td><strong>${name}</strong></td><td><span class="tag ${tagClass(document.getElementById('ae-cat').value)}">${document.getElementById('ae-cat').value}</span></td><td style="font-family:'Space Mono',monospace;font-size:12px;color:var(--text-muted)">${document.getElementById('ae-date').value||'TBD'}</td><td>0/${document.getElementById('ae-cap').value||'?'}<div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></td><td><span class="reg-status status-pending">Draft</span></td><td><div class="table-actions"><button class="action-btn">Edit</button><button class="action-btn danger" onclick="this.closest('tr').remove()">Delete</button></div></td>`;
+  if(tbody) tbody.prepend(tr);
+}
+
+// ── TOAST ─────────────────────────────────────
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ── MOBILE NAV ────────────────────────────────
+function toggleMobileNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+
+// ── INIT ─────────────────────────────────────
+renderHomeEvents();
+renderMiniCalendar();
+renderBarChart();
+renderAdminTable();
+</script>
+</body>
+</html>
